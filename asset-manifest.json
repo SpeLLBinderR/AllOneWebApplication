@@ -1,0 +1,15 @@
+{
+  "files": {
+    "main.css": "/AllOneWebApplication/static/css/main.d7ff2f89.css",
+    "main.js": "/AllOneWebApplication/static/js/main.0dd1cc9c.js",
+    "static/js/453.eb803a29.chunk.js": "/AllOneWebApplication/static/js/453.eb803a29.chunk.js",
+    "index.html": "/AllOneWebApplication/index.html",
+    "main.d7ff2f89.css.map": "/AllOneWebApplication/static/css/main.d7ff2f89.css.map",
+    "main.0dd1cc9c.js.map": "/AllOneWebApplication/static/js/main.0dd1cc9c.js.map",
+    "453.eb803a29.chunk.js.map": "/AllOneWebApplication/static/js/453.eb803a29.chunk.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.d7ff2f89.css",
+    "static/js/main.0dd1cc9c.js"
+  ]
+}
