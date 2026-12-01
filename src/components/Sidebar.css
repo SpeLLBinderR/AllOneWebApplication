@@ -1,0 +1,25 @@
+.sidebar {
+  width: 230px; min-height: 100vh; background: #0e1f17; color: #e6efe9;
+  display: flex; flex-direction: column; padding: 24px 14px; flex-shrink: 0;
+}
+.sidebar-logo {
+  font-size: 30px; font-weight: 900; letter-spacing: 1px; color: #fff;
+  text-align: center; text-decoration: underline; text-decoration-thickness: 3px;
+  text-underline-offset: 6px;
+}
+.sidebar-slogan { text-align: center; font-size: 14px; margin: 10px 0 28px; color: #cfe0d6; }
+.sidebar-section {
+  font-size: 11px; letter-spacing: 1.5px; color: #7f9a8c; padding: 18px 10px 8px;
+}
+.sidebar-item {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 11px 12px; border: none; border-radius: 10px; background: none;
+  color: #cfe0d6; font-size: 14px; cursor: pointer; text-align: left;
+}
+.sidebar-item:hover { background: rgba(255, 255, 255, 0.06); }
+.sidebar-item.active { background: #d6f5a3; color: #12301f; font-weight: 600; }
+.sidebar-icon { width: 20px; text-align: center; }
+.sidebar-bottom { margin-top: auto; border-top: 1px solid rgba(255,255,255,.12); padding-top: 12px; }
+.sidebar-user { padding: 12px 10px 4px; }
+.sidebar-user-name { font-weight: 600; color: #fff; font-size: 14px; }
+.sidebar-user-role { font-size: 12px; color: #7f9a8c; margin-top: 2px; }

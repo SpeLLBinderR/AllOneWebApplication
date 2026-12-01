@@ -1,0 +1,53 @@
+.right-col { width: 320px; display: flex; flex-direction: column; gap: 20px; flex-shrink: 0; }
+.activity-list, .team-list { list-style: none; }
+.activity-list li {
+  display: flex; gap: 12px; padding: 12px 0;
+  border-bottom: 1px solid #eef1ee; position: relative;
+}
+.activity-icon {
+  width: 34px; height: 34px; border-radius: 50%; background: #eef5ef;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.activity-body { flex: 1; font-size: 13px; color: #374151; }
+.activity-top { display: flex; justify-content: space-between; font-size: 12px; color: #6b7280; }
+.activity-top b { color: #111827; font-size: 13px; }
+.activity-meta { color: #9ca3af; font-size: 12px; margin-top: 2px; }
+.team-list li {
+  display: flex; align-items: center; gap: 10px; padding: 10px 0; font-size: 14px; color: #374151;
+}
+.team-icon { width: 24px; text-align: center; }
+.pill-num {
+  background: #eef5ef; color: #3d6b4f; border-radius: 8px; padding: 2px 8px; font-size: 12px;
+}
+.team-note { margin-left: auto; font-size: 12px; color: #9ca3af; }
+.link-btn {
+  background: none; border: none; color: #3d6b4f; font-size: 13px; cursor: pointer;
+  display: flex; align-items: center; justify-content: space-between; padding: 8px 0 0;
+}
+.link-btn.full { width: 100%; border-top: 1px solid #eef1ee; margin-top: 8px; padding-top: 14px; }
+.tip { display: flex; gap: 12px; font-size: 14px; color: #374151; }
+.tip-check {
+  width: 28px; height: 28px; border-radius: 50%; background: #d6f5a3;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 14px;
+}
+
+
+.panel-head {
+  display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px;
+}
+.link-btn {
+  background: none; border: none; color: #3d6b4f; font-size: 13px;
+  font-weight: 600; cursor: pointer; padding: 0;
+}
+.link-btn:hover { text-decoration: underline; }
+
+.recent-list { display: grid; gap: 10px; }
+.recent-row {
+  display: grid; grid-template-columns: auto 1fr auto; gap: 10px;
+  align-items: start; padding: 8px 0; border-bottom: 1px solid #eef1ee;
+}
+.recent-row:last-child { border-bottom: none; }
+.recent-action { font-size: 13px; color: #1f2937; }
+.recent-meta { font-size: 12px; color: #8a938e; margin-top: 2px; }
+.recent-time { font-size: 12px; color: #8a938e; white-space: nowrap; }
+.recent-empty { font-size: 13px; color: #9ca3af; text-align: center; padding: 12px 0; }
