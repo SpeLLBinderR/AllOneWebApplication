@@ -4,9 +4,12 @@ import Sidebar from './components/Sidebar';
 import TopBar from './components/TopBar';
 import ContentHub from './pages/ContentHub';
 import BrandsPage from './pages/BrandsPage';
+import LabelsPage from './pages/LabelsPage';
 import ActivityLog from './pages/ActivityLog';
 import PlaceholderPage from './pages/PlaceholderPage';
 import { DEFAULT_ACTIVITY } from './data/initialActivity';
+import { buildDefaultLabels } from './data/inititalLabels';
+
 import './App.css';
 
 export const NAV_ITEMS = [
@@ -44,7 +47,6 @@ const INITIAL_BRANDS = [
 
 
 export default function App() {
-  // ВСЕ хуки — до раннего return
   const [user, setUser] = useState(null);
   const [page, setPage] = useState('content-hub');
 
@@ -57,6 +59,15 @@ export default function App() {
     const saved = localStorage.getItem('allone-brands');
     return saved ? JSON.parse(saved) : INITIAL_BRANDS;
   });
+
+  const [labels, setLabels] = useState(() => {
+    const saved = localStorage.getItem('allone-labels');
+    if (saved) {
+      try { return JSON.parse(saved); } catch { return buildDefaultLabels(); }
+    }
+    return buildDefaultLabels();
+  });
+
 
   const addActivity = (events) => {
     setActivities((prev) => {
@@ -76,7 +87,39 @@ export default function App() {
   };
 
 
-  // Ранний return — только ПОСЛЕ всех хуков
+  const addLabel = (data) => {
+    const maxNum = labels.reduce((max, l) => {
+      const n = parseInt((l.labelId || '').replace('LBL-', ''), 10);
+      return Number.isFinite(n) && n > max ? n : max;
+    }, 0);
+    const labelId = `LBL-${String(maxNum + 1).padStart(3, '0')}`;
+
+    const newLabel = {
+      id: `l-${Date.now()}`,
+      name: data.name,
+      type: data.type,
+      used: '00',
+      labelId,
+      description: data.description,
+    };
+
+    const next = [...labels, newLabel];
+    setLabels(next);
+    localStorage.setItem('allone-labels', JSON.stringify(next));
+
+    addActivity([{
+      id: `label-${Date.now()}`,
+      icon: '🏷',
+      action: `Added label ${data.name}`,
+      target: `Labels · ${labelId}`,
+      person: 'You',
+      timestamp: Date.now(),
+      today: true,
+    }]);
+  };
+
+
+
   if (!user) {
     return (
       <Login onLogin={() => setUser({ name: 'Dmitriy Haudurovich', role: 'Admin' })} />
@@ -94,7 +137,11 @@ export default function App() {
             addActivity={addActivity}
             addBrand={addBrand}
             activities={activities}
+            labels={labels}
+            addLabel={addLabel}
           />
+        ) : page === 'labels' ? (
+          <LabelsPage labels={labels} addLabel={addLabel} />
         ) : page === 'brands' ? (
           <BrandsPage brands={brands} />
         ) : page === 'activity-log' ? (
@@ -105,6 +152,7 @@ export default function App() {
             message={PLACEHOLDER_TEXT[page]}
           />
         )}
+
       </div>
     </div>
   );

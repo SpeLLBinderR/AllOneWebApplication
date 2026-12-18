@@ -55,24 +55,6 @@ const IMAGES = [
   { id: 'i5', name: 'BlackRombus.png', preview: '◆', previewBg: '#111', type: 'Logo', isPrivate: 'Y' },
 ];
 
-const LABELS = [
-  { id: 'l1', name: 'Background', type: 'Images', used: '273' },
-  { id: 'l2', name: 'Icon', type: 'Images', used: '212' },
-  { id: 'l3', name: 'Popular', type: 'Games', used: '25' },
-  { id: 'l4', name: 'Featured', type: 'Games', used: '30' },
-  { id: 'l5', name: 'New', type: 'Games', used: '04' },
-  { id: 'l6', name: 'Promo', type: 'Games', used: '40' },
-];
-
-const LABEL_INFO = {
-  l1: { id: 'LBL-001', description: 'Used to mark background images. Backgrounds are shown behind game covers and lobby banners.' },
-  l2: { id: 'LBL-002', description: 'Small pictograms for interface elements. Icons are rendered at fixed sizes and must keep transparent background.' },
-  l3: { id: 'LBL-003', description: 'Marks games that perform best in the workspace. Popular games get priority placement in the lobby.' },
-  l4: { id: 'LBL-004', description: 'Featured games are highlighted on the main page of every brand lobby for the selected period.' },
-  l5: { id: 'LBL-005', description: 'Newly released games. The label is removed automatically 30 days after the release date.' },
-  l6: { id: 'LBL-006', description: 'Games running an active promotional campaign. Promo games are shown with a special banner overlay.' },
-};
-
 
 const TIPS = {
   games: 'Try selecting multiple games at once and dragging them. That will affect all of them!',
@@ -85,7 +67,7 @@ const TIPS = {
 
 /* ---------- главный компонент ---------- */
 
-export default function ContentHub({ onNavigate, addActivity, addBrand, activities }) {
+export default function ContentHub({ onNavigate, addActivity, addBrand, activities, labels, addLabel }) {
   const [tab, setTab] = useState('games');
 
   const [games, setGames] = useState(() => {
@@ -100,19 +82,6 @@ export default function ContentHub({ onNavigate, addActivity, addBrand, activiti
 
   const [pendingChanges, setPendingChanges] = useState([]);
   const [showModal, setShowModal] = useState(false);
-
-  const [labels, setLabels] = useState(() => {
-    const saved = localStorage.getItem('allone-labels');
-    if (saved) return JSON.parse(saved);
-    // первый запуск: собираем стартовый список из констант
-    return LABELS.map((l) => ({
-      ...l,
-      labelId: LABEL_INFO[l.id]?.id || '—',
-      description: LABEL_INFO[l.id]?.description || '',
-    }));
-  });
-
-
 
 
   const gameName = (id) => games.find((g) => g.id === id)?.name || id;
@@ -198,36 +167,65 @@ export default function ContentHub({ onNavigate, addActivity, addBrand, activiti
     }]);
   };
 
-  const handleAddLabel = (data) => {
-  const maxNum = labels.reduce((max, l) => {
-    const n = parseInt((l.labelId || '').replace('LBL-', ''), 10);
-    return Number.isFinite(n) && n > max ? n : max;
-  }, 0);
-  const labelId = `LBL-${String(maxNum + 1).padStart(3, '0')}`;
 
-  const newLabel = {
-    id: `l-${Date.now()}`,
-    name: data.name,
-    type: data.type,
-    used: '00',
-    labelId,
-    description: data.description,
-  };
+const toggleGameStatus = (gameIds) => {
+  const ids = Array.isArray(gameIds) ? gameIds : [gameIds];
+  if (ids.length === 0) return;
 
-  const next = [...labels, newLabel];
-  setLabels(next);
-  localStorage.setItem('allone-labels', JSON.stringify(next));
+  const nextGames = games.map((g) => {
+    if (!ids.includes(g.id)) return g;
+    if (g.status !== 'Draft') {
+      const rows = brandRowsByGame[g.id] || [];
+      return {
+        ...g,
+        status: 'Draft',
+        deactivatedBrands: rows.filter((r) => r.status === 'Active').map((r) => r.brand),
+      };
+    }
+    return { ...g, status: 'Active', deactivatedBrands: [] };
+  });
 
-  addActivity([{
-    id: `label-${Date.now()}`,
-    icon: '🏷',
-    action: `Added label ${data.name}`,
-    target: `Labels · ${labelId}`,
-    person: 'You',
-    timestamp: Date.now(),
-    today: true,
-  }]);
+  const turningOffMap = {};
+  games.forEach((g) => {
+    if (ids.includes(g.id)) turningOffMap[g.id] = g.status !== 'Draft';
+  });
+
+  const nextRows = { ...brandRowsByGame };
+  ids.forEach((id) => {
+    const rows = nextRows[id] || [];
+    const game = games.find((g) => g.id === id);
+    if (turningOffMap[id]) {
+      nextRows[id] = rows.map((r) => ({ ...r, status: 'Inactive' }));
+    } else {
+      const deact = game?.deactivatedBrands || [];
+      if (deact.length > 0) {
+        nextRows[id] = rows.map((r) =>
+          deact.includes(r.brand) ? { ...r, status: 'Active' } : r
+        );
+      }
+    }
+  });
+
+  setGames(nextGames);
+  localStorage.setItem('allone-games', JSON.stringify(nextGames));
+  setBrandRowsByGame(nextRows);
+  localStorage.setItem('allone-brand-rows', JSON.stringify(nextRows));
+
+  const events = ids.map((id, i) => {
+    const game = games.find((g) => g.id === id);
+    return {
+      id: `status-${Date.now()}-${i}`,
+      icon: turningOffMap[id] ? '⏸' : '▶',
+      action: `${turningOffMap[id] ? 'Deactivated' : 'Activated'} game ${game.name}`,
+      target: `Games · ${game.provider}`,
+      person: 'You',
+      timestamp: Date.now(),
+      today: true,
+    };
+  });
+  addActivity(events);
 };
+
 
 
   return (
@@ -256,6 +254,7 @@ export default function ContentHub({ onNavigate, addActivity, addBrand, activiti
             onReorder={stageReorder}
             onAddBrand={handleAddBrand}
             onAddGame={handleAddGame}
+            onToggleStatus={toggleGameStatus}
             pendingCount={pendingChanges.length}
             onApply={() => setShowModal(true)}
           />
@@ -264,7 +263,7 @@ export default function ContentHub({ onNavigate, addActivity, addBrand, activiti
         {tab === 'labels' && (
           <LabelsTab
             labels={labels}
-            onAddLabel={handleAddLabel}
+            onAddLabel={addLabel}
           />
         )}
 
@@ -311,7 +310,7 @@ function toggleExpand(set, id, setter) {
 
 const PER_PAGE = 5;
 
-function GamesTab({ games, brandRowsByGame, onReorder, onAddBrand, onAddGame, pendingCount, onApply }) {
+function GamesTab({ games, brandRowsByGame, onReorder, onAddBrand, onAddGame, onToggleStatus, pendingCount, onApply }) {
   const [selected, setSelected] = useState(new Set());
   const [expanded, setExpanded] = useState(new Set(['g1', 'g2']));
   const [search, setSearch] = useState('');
@@ -340,6 +339,20 @@ function GamesTab({ games, brandRowsByGame, onReorder, onAddBrand, onAddGame, pe
       (status === 'All statuses' || g.status === status) &&
       (g.name + ' ' + g.provider).toLowerCase().includes(search.toLowerCase())
   );
+
+  const selectedGames = [...selected]
+  .map((id) => games.find((g) => g.id === id))
+  .filter(Boolean);
+
+const allDraft =
+  selectedGames.length > 0 && selectedGames.every((g) => g.status === 'Draft');
+
+const handleBulkToggle = () => {
+  onToggleStatus(selectedGames.map((g) => g.id));
+  setSelected(new Set());
+};
+
+
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
   const safePage = Math.min(page, totalPages);
@@ -391,6 +404,12 @@ function GamesTab({ games, brandRowsByGame, onReorder, onAddBrand, onAddGame, pe
         <button className="bulk-btn green" onClick={() => setShowAddGame(true)}>
           ＋ Add new game
         </button>
+          {selected.size > 0 && (
+            <button className="bulk-btn green" onClick={handleBulkToggle}>
+              {allDraft ? '▶ Activate selected' : '⏸ Deactivate selected'} ({selected.size})
+            </button>
+          )}
+
         <button
           className="bulk-apply"
           disabled={pendingCount === 0}
@@ -663,8 +682,6 @@ function LabelsTab({ labels, onAddLabel }) {
   );
 }
 
-
-/* ---------- чипы ---------- */
 
 function StatusChip({ status }) {
   const cls = { Active: 'ok', Mixed: 'warn', Draft: 'muted', Inactive: 'muted' }[status] || 'muted';
