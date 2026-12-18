@@ -422,7 +422,17 @@ const handleBulkToggle = () => {
 
       <div className="table">
         <div className="table-head">
-          <span className="col-check"><input type="checkbox" readOnly /></span>
+          <span className="col-check">
+            <input
+              type="checkbox"
+              checked={visible.length > 0 && visible.every((g) => selected.has(g.id))}
+              onChange={() => {
+                const allSelected = visible.every((g) => selected.has(g.id));
+                setSelected(allSelected ? new Set() : new Set(visible.map((g) => g.id)));
+              }}
+            />
+          </span>
+
           <span>GAME</span><span>STATUS</span><span>BRANDS</span>
           <span>MAIN LABEL</span><span>MAIN ORDER</span><span />
         </div>
